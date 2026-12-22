@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-build="deadbeef1234">
+<head><meta charset="utf-8"><title>propagation window test</title>
+<style>body{margin:0;height:100vh;background:#101215;color:#f4f1e8;font:15px/1.6 -apple-system,sans-serif;display:grid;place-items:center}</style>
+</head>
+<body>
+<div>this page simulates a new index whose module has not reached the edge yet</div>
+<script type="module">
+import { VERSION } from './people.0000000000.js';
+document.title = 'loaded ' + VERSION;
+</script>
+<script>
+(function () {
+  var BUILD = document.documentElement.getAttribute('data-build') || 'unknown';
+  var shown = false;
+  function banner(why) {
+    if (shown) return; shown = true;
+    var el = document.createElement('div');
+    el.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;padding:14px 16px;text-align:center;background:#1b1f24;color:#f4f1e8;border-top:1px solid #3a4048');
+    el.innerHTML = 'A new version is still going live &middot; <b>tap to reload</b><br><span style="opacity:.55;font-size:12px">build ' + BUILD + ' &middot; ' + why + '</span>';
+    document.body.appendChild(el);
+  }
+  window.addEventListener('error', function (e) {
+    var t = e && e.target;
+    if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) banner('module failed to load');
+  }, true);
+})();
+</script>
+</body></html>
