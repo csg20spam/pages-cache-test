@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-build="56c582250162">
+<head>
+<meta name="build" content="56c582250162">
+<meta name="built-at" content="2026-12-22 11:49Z">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="build" content="v2">
+<title>New scheme - content-hashed module (v2)</title>
+<style>
+ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101215;color:#f4f1e8;
+      font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+ .card{width:min(560px,92vw);padding:26px 28px;border:1px solid #2c333c;border-radius:16px;background:#171b21}
+ h1{margin:0 0 4px;font-size:19px}
+ .sub{margin:0 0 18px;color:#98a1ad;font-size:13px}
+ dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0;font-variant-numeric:tabular-nums}
+ dt{color:#98a1ad;font-size:13px} dd{margin:0;font-weight:650}
+ .ok{color:#5ee08a} .bad{color:#ff8a7a}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>New scheme - content-hashed module (v2)</h1>
+  <p class="sub">cache test &middot; github pages &middot; max-age=600</p>
+  <dl>
+    <dt>index build</dt><dd id="ib">v2</dd>
+    <dt>module says</dt><dd id="mv">loading&hellip;</dd>
+    <dt>module transfer</dt><dd id="mt">&mdash;</dd>
+    <dt>loaded at</dt><dd id="lt">&mdash;</dd>
+    <dt>verdict</dt><dd id="vd">&mdash;</dd>
+  </dl>
+</div>
+<script type="module">
+import { VERSION } from './people.b15a04f337.js';
+const stamp = "v2";
+document.getElementById('mv').textContent = VERSION;
+const e = performance.getEntriesByName(new URL('./people.js', location.href).href)[0];
+const transfer = e ? e.transferSize : undefined;
+document.getElementById('mt').textContent = transfer === undefined ? 'unknown'
+  : transfer === 0 ? '0 bytes \u2014 from browser cache' : transfer + ' bytes \u2014 from network';
+document.getElementById('lt').textContent = new Date().toLocaleTimeString();
+const same = VERSION === stamp;
+const vd = document.getElementById('vd');
+vd.textContent = same ? 'CONSISTENT (index ' + stamp + ' + module ' + VERSION + ')'
+                      : 'MIXED BUILD (index ' + stamp + ', module ' + VERSION + ')';
+vd.className = same ? 'ok' : 'bad';
+document.title = (same ? 'OK ' : 'MIXED ') + stamp + '/' + VERSION;
+window.__gameBooted = true;
+</script>
+<script>
+(function(){try{var B=document.documentElement.getAttribute('data-build');
+var h=new URLSearchParams(location.search).get('b');if(!B||h===B)return;
+fetch('./build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})
+.then(function(j){if(!j||!j.build||j.build===B)return;var u=new URL(location.href);
+u.searchParams.set('b',j.build);location.replace(u.toString());}).catch(function(){});}catch(e){}})();
+</script>
+
+<script>
+/* ---- current-build check ---------------------------------------------------
+   GitHub Pages caches index.html for 600s and will not let us change that, so a
+   normal reload can land on the previous index.html. build.json is fetched with
+   a unique query and no-store, so it always comes from the server; if it names a
+   different build we swap to it with one replace(). No hard reload, no stale
+   module, and never a mix: the old index only ever points at files that still exist. */
+(function () {
+  try {
+    var BUILD = document.documentElement.getAttribute('data-build');
+    var here = new URLSearchParams(location.search).get('b');
+    if (!BUILD || here === BUILD) return;
+    var key = 'pd-buildcheck:' + location.pathname;
+    var tries = 0;
+    try { tries = +(sessionStorage.getItem(key) || 0); } catch (e) {}
+    if (tries > 2) return;
+    fetch('./build.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.build || j.build === BUILD) return;
+        try { sessionStorage.setItem(key, String(tries + 1)); } catch (e) {}
+        var u = new URL(location.href);
+        u.searchParams.set('b', j.build);
+        location.replace(u.toString());
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+
+/* ---- publish guard: a build that is still propagating must not look broken ---- */
+(function () {
+  var BUILD = document.documentElement.getAttribute('data-build') || 'unknown';
+  var shown = false, retried = false;
+  function banner(why) {
+    if (shown) return; shown = true;
+    var el = document.createElement('div');
+    el.id = 'publish-guard';
+    el.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;padding:14px 16px;' +
+      'font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;' +
+      'background:#1b1f24;color:#f4f1e8;border-top:1px solid #3a4048;cursor:pointer');
+    el.innerHTML = 'A new version is still going live &middot; <b>tap to reload</b>' +
+      '<br><span style="opacity:.55;font-size:12px">build ' + BUILD + (why ? ' &middot; ' + why : '') + '</span>';
+    el.addEventListener('click', function () { location.reload(); });
+    document.body.appendChild(el);
+  }
+  window.addEventListener('error', function (e) {
+    var t = e && e.target;
+    if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) banner('module failed to load');
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    var m = (e && e.reason && (e.reason.message || String(e.reason))) || '';
+    if (/dynamically imported module|module script failed|Importing a module/i.test(m)) banner('module failed to load');
+  });
+  setTimeout(function () {
+    if (!window.__gameBooted && !retried && !shown) { retried = true; location.reload(); }
+  }, 12000);
+})();
+</script>
+</body>
+</html>
