@@ -25,7 +25,16 @@ jobs:
         with:
           node-version: '22'
       - name: build the source in memory and compare it with what is committed
-        run: node build.mjs --src src --out new --check
+        run: |
+          set -o pipefail
+          node build.mjs --src src --out new --check 2>&1 | tee check.log
+          {
+            echo '### publish guard'
+            echo ''
+            echo '```'
+            cat check.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     name: deploy
