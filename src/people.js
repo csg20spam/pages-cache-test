@@ -5,3 +5,5 @@ export function crowd(n) {
   for (let i = 0; i < n; i++) out.push({ id: i, x: Math.sin(i) * 100, z: Math.cos(i) * 100 });
   return out;
 }
+
+// a one-line fix nobody rebuilt
